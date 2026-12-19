@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "Incident": {
+      "title": "Incident",
+      "description": "A tracked software engineering incident with AI analysis, root cause assessment, fix summary, and recurrence telemetry.",
+      "type": "object",
+      "properties": {
+        "incidentCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "errorLog": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 25000
+        },
+        "normalizedSignature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "techStack": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "errorCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "investigating", "resolved", "recurring", "archived"]
+        },
+        "aiSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "probableRootCause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "rootCauseConfidence": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "technicalExplanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "finalRootCause": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "resolutionOutcome": {
+          "type": "string",
+          "enum": ["pending", "resolved", "partially_resolved", "unresolved"]
+        },
+        "resolutionNotes": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "resolutionMinutes": {
+          "type": "integer"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "recurrenceCount": {
+          "type": "integer"
+        },
+        "successfulFixSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "failedFixSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "successfulFixCount": {
+          "type": "integer"
+        },
+        "failedFixCount": {
+          "type": "integer"
+        },
+        "partialFixCount": {
+          "type": "integer"
+        },
+        "keywords": {
+          "type": "array"
+        },
+        "errorPatterns": {
+          "type": "array"
+        },
+        "troubleshootingSteps": {
+          "type": "array"
+        },
+        "preventionRecommendations": {
+          "type": "array"
+        },
+        "recommendedFixTitles": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "incidentCode",
+        "ownerId",
+        "title",
+        "errorLog",
+        "normalizedSignature",
+        "techStack",
+        "environment",
+        "errorCategory",
+        "severity",
+        "status",
+        "aiSummary",
+        "probableRootCause",
+        "rootCauseConfidence",
+        "technicalExplanation",
+        "finalRootCause",
+        "resolutionOutcome",
+        "resolutionNotes",
+        "resolutionMinutes",
+        "isDemo",
+        "recurrenceCount",
+        "successfulFixSummary",
+        "failedFixSummary",
+        "successfulFixCount",
+        "failedFixCount",
+        "partialFixCount",
+        "keywords",
+        "errorPatterns",
+        "troubleshootingSteps",
+        "preventionRecommendations",
+        "recommendedFixTitles",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FixRecord": {
+      "title": "FixRecord",
+      "description": "A recommended or developer-attempted fix linked to an incident with outcome tracking and notes.",
+      "type": "object",
+      "properties": {
+        "incidentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "commandOrCode": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["not_tested", "successful", "failed", "partially_successful"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "isAiRecommended": {
+          "type": "boolean"
+        },
+        "historicalWarning": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "incidentId",
+        "ownerId",
+        "title",
+        "description",
+        "commandOrCode",
+        "outcome",
+        "notes",
+        "isAiRecommended",
+        "historicalWarning",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncidentMessage": {
+      "title": "IncidentMessage",
+      "description": "A conversational message in the AI Incident Assistant thread for a specific incident.",
+      "type": "object",
+      "properties": {
+        "incidentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["incidentId", "ownerId", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Persistent incident memory records owned by authenticated developers."
+    },
+    "/fixRecords/{fixId}": {
+      "schema": { "$ref": "#/entities/FixRecord" },
+      "description": "Fix recommendations and developer-tested fix outcomes linked to incidents."
+    },
+    "/incidents/{incidentId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/IncidentMessage" },
+      "description": "AI Incident Assistant conversation turns scoped to a parent incident."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Smart Incident Intelligence Agent",
+  "description": "Don't just fix incidents. Remember them, learn from them, and prevent them from happening again. AI-powered incident analysis, persistent memory, recurrence detection, and fix outcome tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

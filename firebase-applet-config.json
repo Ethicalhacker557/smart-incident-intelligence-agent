@@ -1,0 +1,12 @@
+{
+  "apiKey": "AIzaSyCBQJcyg5caw1ft6hz8WWU6Skzb5_paSOk",
+  "authDomain": "smart-incident-intelligence.firebaseapp.com",
+  "projectId": "smart-incident-intelligence",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "smart-incident-intelligence.firebasestorage.app",
+  "messagingSenderId": "389951365994",
+  "appId": "1:389951365994:web:a1a1de6ce8bb2e0979bb13",
+  "measurementId": "",
+  "oAuthClientId": "YOUR_OAUTH_CLIENT_ID",
+  "recaptchaSiteKey": ""
+}

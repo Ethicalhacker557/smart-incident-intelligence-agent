@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --lg-bg: #0C0C0F;
+    --lg-sidebar: #17171D;
+    --lg-card: #222229;
+    --lg-gold: #D4AF37;
+    --lg-soft-gold: #F1D78A;
+    --lg-antique-gold: #A88932;
+    --lg-text: #F5F1E8;
+    --lg-muted: #A5A5AD;
+    --lg-border: #39352A;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0C0C0F;
+    color: #F5F1E8;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury Gold surface & control utilities */
+.luxury-card {
+  background: linear-gradient(180deg, #25252D 0%, #222229 100%);
+  border: 1px solid #39352A;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(241, 215, 138, 0.07);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-panel {
+  background: linear-gradient(180deg, #1B1B22 0%, #17171D 100%);
+  border: 1px solid #39352A;
+}
+
+.luxury-gold-banner {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.13) 0%, rgba(168, 137, 50, 0.06) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+}
+
+.luxury-code {
+  background-color: #111116;
+  color: #F5F1E8;
+  border: 1px solid #39352A;
+}
+
+.luxury-btn-primary {
+  background: linear-gradient(135deg, #F1D78A 0%, #D4AF37 52%, #B9932C 100%);
+  color: #0C0C0F;
+  border: 1px solid rgba(241, 215, 138, 0.55);
+  box-shadow: 0 4px 14px -4px rgba(212, 175, 55, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+  transition: filter 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-0.5px);
+}
+
+.luxury-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.luxury-btn-secondary {
+  background: linear-gradient(180deg, #272730 0%, #1E1E25 100%);
+  color: #F5F1E8;
+  border: 1px solid #39352A;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-btn-secondary:hover:not(:disabled) {
+  background: #2C2C36;
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+/* Refined obsidian & antique-gold scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0C0C0F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #39352A;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A88932;
+}

@@ -1,0 +1,234 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidIncident(data) {
+      return data.keys().hasAll([
+          'incidentCode', 'ownerId', 'title', 'errorLog', 'normalizedSignature',
+          'techStack', 'environment', 'errorCategory', 'severity', 'status',
+          'aiSummary', 'probableRootCause', 'rootCauseConfidence', 'technicalExplanation',
+          'finalRootCause', 'resolutionOutcome', 'resolutionNotes', 'resolutionMinutes',
+          'isDemo', 'recurrenceCount', 'successfulFixSummary', 'failedFixSummary',
+          'successfulFixCount', 'failedFixCount', 'partialFixCount',
+          'keywords', 'errorPatterns', 'troubleshootingSteps',
+          'preventionRecommendations', 'recommendedFixTitles',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'incidentCode', 'ownerId', 'title', 'errorLog', 'normalizedSignature',
+          'techStack', 'environment', 'errorCategory', 'severity', 'status',
+          'aiSummary', 'probableRootCause', 'rootCauseConfidence', 'technicalExplanation',
+          'finalRootCause', 'resolutionOutcome', 'resolutionNotes', 'resolutionMinutes',
+          'isDemo', 'recurrenceCount', 'successfulFixSummary', 'failedFixSummary',
+          'successfulFixCount', 'failedFixCount', 'partialFixCount',
+          'keywords', 'errorPatterns', 'troubleshootingSteps',
+          'preventionRecommendations', 'recommendedFixTitles',
+          'createdAt', 'updatedAt', 'resolvedAt'
+        ])
+        && data.incidentCode is string && data.incidentCode.size() >= 3 && data.incidentCode.size() <= 32 && data.incidentCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.errorLog is string && data.errorLog.size() >= 1 && data.errorLog.size() <= 25000
+        && data.normalizedSignature is string && data.normalizedSignature.size() >= 1 && data.normalizedSignature.size() <= 500
+        && data.techStack is string && data.techStack.size() >= 1 && data.techStack.size() <= 100
+        && data.environment is string && data.environment.size() >= 1 && data.environment.size() <= 200
+        && data.errorCategory is string && data.errorCategory.size() >= 1 && data.errorCategory.size() <= 100
+        && data.severity in ['critical', 'high', 'medium', 'low']
+        && data.status in ['open', 'investigating', 'resolved', 'recurring', 'archived']
+        && data.aiSummary is string && data.aiSummary.size() >= 1 && data.aiSummary.size() <= 2000
+        && data.probableRootCause is string && data.probableRootCause.size() >= 1 && data.probableRootCause.size() <= 1500
+        && data.rootCauseConfidence in ['low', 'medium', 'high']
+        && data.technicalExplanation is string && data.technicalExplanation.size() >= 1 && data.technicalExplanation.size() <= 5000
+        && data.finalRootCause is string && data.finalRootCause.size() <= 1500
+        && data.resolutionOutcome in ['pending', 'resolved', 'partially_resolved', 'unresolved']
+        && data.resolutionNotes is string && data.resolutionNotes.size() <= 3000
+        && data.resolutionMinutes is int && data.resolutionMinutes >= 0 && data.resolutionMinutes <= 1000000
+        && data.isDemo is bool
+        && data.recurrenceCount is int && data.recurrenceCount >= 1 && data.recurrenceCount <= 100000
+        && data.successfulFixSummary is string && data.successfulFixSummary.size() <= 1000
+        && data.failedFixSummary is string && data.failedFixSummary.size() <= 1000
+        && data.successfulFixCount is int && data.successfulFixCount >= 0 && data.successfulFixCount <= 1000
+        && data.failedFixCount is int && data.failedFixCount >= 0 && data.failedFixCount <= 1000
+        && data.partialFixCount is int && data.partialFixCount >= 0 && data.partialFixCount <= 1000
+        && isBoundedStringArray(data.keywords, 15)
+        && isBoundedStringArray(data.errorPatterns, 10)
+        && isBoundedStringArray(data.troubleshootingSteps, 15)
+        && isBoundedStringArray(data.preventionRecommendations, 10)
+        && isBoundedStringArray(data.recommendedFixTitles, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('resolvedAt' in data) || data.resolvedAt is timestamp);
+    }
+
+    function isValidFixRecord(data) {
+      return data.keys().hasAll([
+          'incidentId', 'ownerId', 'title', 'description', 'commandOrCode',
+          'outcome', 'notes', 'isAiRecommended', 'historicalWarning',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'incidentId', 'ownerId', 'title', 'description', 'commandOrCode',
+          'outcome', 'notes', 'isAiRecommended', 'historicalWarning',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.incidentId)
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 2000
+        && data.commandOrCode is string && data.commandOrCode.size() <= 2000
+        && data.outcome in ['not_tested', 'successful', 'failed', 'partially_successful']
+        && data.notes is string && data.notes.size() <= 2000
+        && data.isAiRecommended is bool
+        && data.historicalWarning is string && data.historicalWarning.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIncidentMessage(data, parentIncidentId) {
+      return data.keys().hasAll(['incidentId', 'ownerId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['incidentId', 'ownerId', 'role', 'content', 'createdAt'])
+        && data.incidentId == parentIncidentId
+        && isValidId(data.incidentId)
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 8000
+        && data.createdAt is timestamp;
+    }
+
+    match /incidents/{incidentId} {
+      allow get: if isSignedIn() && isValidId(incidentId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(incidentId)
+        && isValidIncident(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(incidentId)
+        && isValidIncident(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().incidentCode == existing().incidentCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update lifecycle status
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          // Action 2: Update fix outcome summary counters
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'successfulFixSummary', 'failedFixSummary',
+            'successfulFixCount', 'failedFixCount', 'partialFixCount', 'updatedAt'
+          ]) ||
+          // Action 3: Increment recurrence tracking
+          incoming().diff(existing()).affectedKeys().hasOnly(['recurrenceCount', 'status', 'updatedAt']) ||
+          // Action 4: Resolve / record continuous learning outcome
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'finalRootCause', 'resolutionOutcome', 'resolutionNotes',
+            'resolutionMinutes', 'resolvedAt', 'updatedAt'
+          ]) ||
+          // Action 5: Archive incident (terminal lock)
+          (incoming().status == 'archived' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(incidentId)
+        && existing().ownerId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(incidentId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/incidents/$(incidentId)).data.ownerId == request.auth.uid;
+
+        allow list: if isSignedIn()
+          && resource.data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/incidents/$(incidentId)).data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(incidentId)
+          && isValidId(messageId)
+          && isValidIncidentMessage(incoming(), incidentId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/incidents/$(incidentId))
+          && get(/databases/$(database)/documents/incidents/$(incidentId)).data.ownerId == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(incidentId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/incidents/$(incidentId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    match /fixRecords/{fixId} {
+      allow get: if isSignedIn() && isValidId(fixId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(fixId)
+        && isValidFixRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/incidents/$(incoming().incidentId))
+        && get(/databases/$(database)/documents/incidents/$(incoming().incidentId)).data.ownerId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(fixId)
+        && isValidFixRecord(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().incidentId == existing().incidentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['outcome', 'notes', 'updatedAt']);
+
+      allow delete: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(fixId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}
